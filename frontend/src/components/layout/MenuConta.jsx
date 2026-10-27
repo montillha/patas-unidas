@@ -62,6 +62,16 @@ export function MenuConta({ conta, perfil, onSair }) {
               </Link>
             </>
           )}
+          {!ehOng && (
+            <Link
+              to="/perfil"
+              className="menu-conta__item"
+              role="menuitem"
+              onClick={() => setAberto(false)}
+            >
+              Meu perfil
+            </Link>
+          )}
           <button
             type="button"
             className="menu-conta__item menu-conta__item--sair"

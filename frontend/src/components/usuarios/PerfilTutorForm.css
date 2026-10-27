@@ -1,0 +1,83 @@
+.perfil-tutor-form__secao {
+  margin-bottom: 32px;
+}
+
+.perfil-tutor-form__titulo {
+  margin: 0 0 var(--spacing-form-gap);
+  font-size: 1.15rem;
+  color: var(--color-primary-dark);
+}
+
+.perfil-tutor-form__ajuda {
+  margin: calc(var(--spacing-form-gap) * -0.5) 0 var(--spacing-form-gap);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.perfil-tutor-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+@media (max-width: 480px) {
+  .perfil-tutor-form__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.perfil-tutor-form__grupo {
+  margin: 0 0 var(--spacing-form-gap);
+  padding: 0;
+  border: none;
+}
+
+.perfil-tutor-form__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.perfil-tutor-form__opcao {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  color: var(--color-text);
+  font-weight: var(--font-weight-heading);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.perfil-tutor-form__opcao input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.perfil-tutor-form__opcao:has(input:checked) {
+  color: #FFFFFF;
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.perfil-tutor-form__opcao:has(input:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}
+
+.perfil-tutor-form__textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.perfil-tutor-form__actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}

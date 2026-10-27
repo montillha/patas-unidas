@@ -6,6 +6,7 @@ import DetalhesOng from '../pages/DetalhesOng';
 import EditarOng from '../pages/EditarOng';
 import Login from '../pages/Login';
 import CadastroUsuario from '../pages/CadastroUsuario';
+import MeuPerfil from '../pages/MeuPerfil';
 import Pets from '../pages/Pets';
 import CadastroPet from '../pages/CadastroPet';
 import DetalhesPet from '../pages/DetalhesPet';
@@ -35,6 +36,14 @@ export function AppRoutes() {
       />
       <Route path="/pets/:id" element={<DetalhesPet />} />
       <Route path="/usuarios/cadastro" element={<CadastroUsuario />} />
+      <Route
+        path="/perfil"
+        element={
+          <RotaProtegida tipo="usuario">
+            <MeuPerfil />
+          </RotaProtegida>
+        }
+      />
       <Route path="/ongs/cadastro" element={<CadastroOng />} />
       <Route
         path="/ongs/:id/editar"
