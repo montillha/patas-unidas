@@ -20,6 +20,10 @@ export const petService = {
 
   buscarPorId: (id) => api.get(`/pets/${id}`).then((r) => r.data),
 
+  // Requisitos da ONG do pet: { avaliado, atende_todos, requisitos }. Para tutor logado, cada
+  // requisito vem com `status` (atendido / nao_atendido / nao_informado).
+  requisitos: (id) => api.get(`/pets/${id}/requisitos`).then((r) => r.data),
+
   criar: (dados, fotos) => api.post('/pets', montarFormData(dados, fotos)).then((r) => r.data),
 
   atualizar: (id, dados, fotos) =>

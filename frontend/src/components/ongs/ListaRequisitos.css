@@ -1,0 +1,47 @@
+.lista-requisitos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-requisitos__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--color-text);
+}
+
+.lista-requisitos__simbolo {
+  flex-shrink: 0;
+  width: 20px;
+  font-weight: var(--font-weight-heading);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.lista-requisitos__status {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.lista-requisitos__item--atendido .lista-requisitos__simbolo {
+  color: var(--color-success);
+}
+
+.lista-requisitos__item--nao_atendido .lista-requisitos__simbolo,
+.lista-requisitos__item--nao_atendido .lista-requisitos__status {
+  color: var(--color-error);
+}
+
+.lista-requisitos__item--nao_informado .lista-requisitos__simbolo,
+.lista-requisitos__item--nao_informado .lista-requisitos__status {
+  color: var(--color-primary);
+}
+
+.lista-requisitos__vazio {
+  margin: 0;
+  color: var(--color-text-muted);
+}

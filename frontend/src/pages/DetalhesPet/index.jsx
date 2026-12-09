@@ -4,6 +4,7 @@ import { Icon } from '../../components/common/Icon';
 import { Loader } from '../../components/common/Loader';
 import { Button } from '../../components/common/Button';
 import { BotaoFavorito } from '../../components/pets/BotaoFavorito';
+import { RequisitosPet } from '../../components/pets/RequisitosPet';
 import { useAuth } from '../../hooks/useAuth';
 import { petService } from '../../services/petService';
 import { formatarIdade, rotuloEspecie, rotuloPorte } from '../../utils/petLabels';
@@ -20,6 +21,7 @@ export default function DetalhesPet() {
   const [fotoAtiva, setFotoAtiva] = useState(0);
   const [processando, setProcessando] = useState(false);
   const [erroAcao, setErroAcao] = useState(null);
+  const [verificacao, setVerificacao] = useState(null);
 
   useEffect(() => {
     setCarregando(true);
@@ -37,6 +39,19 @@ export default function DetalhesPet() {
   // A permissão de verdade é checada no backend; aqui só decide se mostra os botões.
   const ehDono = Boolean(pet && conta?.tipo === 'ong' && perfil?.id === pet.ong_id);
   const adotado = pet?.status === 'adotado';
+  const mostrarRequisitos = Boolean(pet && !adotado && !ehDono);
+
+  // Requisitos (5.2): recarrega ao trocar de pet ou de conta (o resultado depende do tutor).
+  useEffect(() => {
+    if (!mostrarRequisitos) {
+      setVerificacao(null);
+      return;
+    }
+    petService
+      .requisitos(id)
+      .then(setVerificacao)
+      .catch(() => setVerificacao(null));
+  }, [id, mostrarRequisitos, conta?.id]);
 
   async function alternarStatus() {
     setProcessando(true);
@@ -160,6 +175,8 @@ export default function DetalhesPet() {
           </div>
         </div>
       )}
+
+      {!carregando && !erro && mostrarRequisitos && <RequisitosPet verificacao={verificacao} />}
     </div>
   );
 }

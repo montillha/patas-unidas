@@ -105,6 +105,15 @@
   padding: 0 32px;
 }
 
+.detalhes-ong__requisitos {
+  padding: 0 32px;
+  margin-bottom: 32px;
+}
+
+.detalhes-ong__requisitos .detalhes-ong__pets-titulo {
+  margin-bottom: 12px;
+}
+
 .detalhes-ong__pets-cabecalho {
   display: flex;
   flex-wrap: wrap;

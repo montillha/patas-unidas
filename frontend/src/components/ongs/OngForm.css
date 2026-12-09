@@ -10,6 +10,38 @@
   }
 }
 
+.ong-form__requisitos {
+  margin: 8px 0 var(--spacing-form-gap);
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.ong-form__requisitos-titulo {
+  padding: 0 6px;
+  font-weight: var(--font-weight-heading);
+  color: var(--color-primary-dark);
+}
+
+.ong-form__ajuda {
+  margin: 0 0 16px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.ong-form__checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.ong-form__checkbox input {
+  margin-top: 3px;
+  accent-color: var(--color-accent);
+}
+
 .ong-form__actions {
   display: flex;
   gap: 16px;

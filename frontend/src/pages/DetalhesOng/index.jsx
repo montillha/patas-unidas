@@ -4,6 +4,7 @@ import { Icon } from '../../components/common/Icon';
 import { Loader } from '../../components/common/Loader';
 import { Button } from '../../components/common/Button';
 import { PetGrade } from '../../components/pets/PetGrade';
+import { ListaRequisitos } from '../../components/ongs/ListaRequisitos';
 import { useAuth } from '../../hooks/useAuth';
 import { ongService } from '../../services/ongService';
 import { petService } from '../../services/petService';
@@ -97,6 +98,11 @@ export default function DetalhesOng() {
               )}
             </div>
           </div>
+
+          <section className="detalhes-ong__requisitos">
+            <h2 className="detalhes-ong__pets-titulo">Requisitos para adoção</h2>
+            <ListaRequisitos requisitos={ong.requisitos} />
+          </section>
 
           <section className="detalhes-ong__pets">
             <div className="detalhes-ong__pets-cabecalho">
