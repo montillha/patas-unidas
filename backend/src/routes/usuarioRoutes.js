@@ -1,8 +1,17 @@
 const router = require('express').Router();
 const usuarioController = require('../controllers/usuarioController');
+const favoritoController = require('../controllers/favoritoController');
 const { autenticar, autorizarTipo } = require('../middlewares/auth');
 
+const somenteTutor = [autenticar, autorizarTipo('usuario')];
+
 router.post('/', usuarioController.criar);
-router.put('/:id', autenticar, autorizarTipo('usuario'), usuarioController.atualizar);
+
+// Rotas de "me" antes de "/:id" para não serem capturadas como id.
+router.get('/me/favoritos', ...somenteTutor, favoritoController.listar);
+router.post('/me/favoritos/:petId', ...somenteTutor, favoritoController.adicionar);
+router.delete('/me/favoritos/:petId', ...somenteTutor, favoritoController.remover);
+
+router.put('/:id', ...somenteTutor, usuarioController.atualizar);
 
 module.exports = router;
