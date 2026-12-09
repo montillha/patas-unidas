@@ -11,6 +11,7 @@ import Pets from '../pages/Pets';
 import CadastroPet from '../pages/CadastroPet';
 import DetalhesPet from '../pages/DetalhesPet';
 import MeusFavoritos from '../pages/MeusFavoritos';
+import Adocoes from '../pages/Adocoes';
 import { RotaProtegida } from '../components/common/RotaProtegida';
 
 export function AppRoutes() {
@@ -42,6 +43,14 @@ export function AppRoutes() {
         element={
           <RotaProtegida tipo="usuario">
             <MeuPerfil />
+          </RotaProtegida>
+        }
+      />
+      <Route
+        path="/adocoes"
+        element={
+          <RotaProtegida>
+            <Adocoes />
           </RotaProtegida>
         }
       />

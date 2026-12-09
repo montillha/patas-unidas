@@ -60,6 +60,14 @@ export function MenuConta({ conta, perfil, onSair }) {
               >
                 Cadastrar pet
               </Link>
+              <Link
+                to="/adocoes"
+                className="menu-conta__item"
+                role="menuitem"
+                onClick={() => setAberto(false)}
+              >
+                Pedidos de adoção
+              </Link>
             </>
           )}
           {!ehOng && (
@@ -79,6 +87,14 @@ export function MenuConta({ conta, perfil, onSair }) {
                 onClick={() => setAberto(false)}
               >
                 Meus favoritos
+              </Link>
+              <Link
+                to="/adocoes"
+                className="menu-conta__item"
+                role="menuitem"
+                onClick={() => setAberto(false)}
+              >
+                Meus pedidos de adoção
               </Link>
             </>
           )}

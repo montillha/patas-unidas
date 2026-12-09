@@ -1,0 +1,32 @@
+.solicitar-adocao {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.solicitar-adocao__textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.solicitar-adocao__status {
+  margin: 0 0 16px;
+  font-weight: var(--font-weight-heading);
+  color: var(--color-primary-dark);
+}
+
+.solicitar-adocao__aviso {
+  margin: 0 0 16px;
+  color: var(--color-text-muted);
+}
+
+.solicitar-adocao__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.solicitar-adocao__erro {
+  margin: 12px 0 0;
+  color: var(--color-error);
+}

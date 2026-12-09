@@ -6,8 +6,8 @@ import './Home.css';
 
 const PASSOS = [
   { icone: 'search', texto: 'Encontre o pet ideal', tom: 'blush' },
-  { icone: 'heart', texto: 'Favorite e converse com a ONG', tom: 'lilas' },
-  { icone: 'check', texto: 'Finalize a adoção', tom: 'sage' },
+  { icone: 'heart', texto: 'Favorite e confira os requisitos da ONG', tom: 'lilas' },
+  { icone: 'check', texto: 'Peça a adoção e aguarde a aprovação', tom: 'sage' },
 ];
 
 export default function Home() {
