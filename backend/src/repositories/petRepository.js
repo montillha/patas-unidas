@@ -40,8 +40,14 @@ async function atualizar(
   );
 }
 
-async function atualizarStatus(id, status) {
-  await pool.query('UPDATE pets SET status = $2, updated_at = NOW() WHERE id = $1', [id, status]);
+async function atualizarStatus(id, status, client = pool) {
+  await client.query('UPDATE pets SET status = $2, updated_at = NOW() WHERE id = $1', [id, status]);
+}
+
+// Trava o pet até o fim da transação: impede aprovar duas adoções do mesmo pet em paralelo.
+async function travarParaAtualizar(id, client) {
+  const { rows } = await client.query('SELECT id, ong_id, status FROM pets WHERE id = $1 FOR UPDATE', [id]);
+  return rows[0];
 }
 
 async function excluir(id) {
@@ -81,4 +87,4 @@ async function listar({ ongId, status, estado, cidade, especie, porte, idadeMin,
   return rows;
 }
 
-module.exports = { SELECT_PET, criar, atualizar, atualizarStatus, excluir, buscarPorId, listar };
+module.exports = { SELECT_PET, criar, atualizar, atualizarStatus, travarParaAtualizar, excluir, buscarPorId, listar };

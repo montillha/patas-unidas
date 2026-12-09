@@ -1,9 +1,15 @@
 const { withTransaction } = require('../config/database');
 const petRepository = require('../repositories/petRepository');
 const petFotoRepository = require('../repositories/petFotoRepository');
+const adocaoRepository = require('../repositories/adocaoRepository');
 const { ESPECIES, PORTES, STATUS, MAX_FOTOS } = require('../models/Pet');
 const { detectarMime } = require('../utils/imagem');
-const { ErroDeValidacao, ErroDeAutorizacao, ErroNaoEncontrado } = require('../utils/errors');
+const {
+  ErroDeValidacao,
+  ErroDeAutorizacao,
+  ErroDeConflito,
+  ErroNaoEncontrado,
+} = require('../utils/errors');
 
 const POSICOES_FOTO = [0, 1];
 const NOME_MIN = 2;
@@ -238,7 +244,16 @@ async function alterarStatus(id, status, ongId) {
     throw new ErroDeValidacao('Status deve ser disponivel ou adotado.');
   }
 
-  await petRepository.atualizarStatus(pet.id, status);
+  await withTransaction(async (client) => {
+    // Pet adotado pelo fluxo de adoção (5.3) não volta a ficar disponível por aqui: o registro da
+    // adoção aprovada continuaria valendo e bloquearia uma nova aprovação.
+    if (status === 'disponivel' && (await adocaoRepository.existeAprovada(pet.id, client))) {
+      throw new ErroDeConflito('Este pet tem uma adoção aprovada e não pode voltar a ficar disponível.');
+    }
+    await petRepository.atualizarStatus(pet.id, status, client);
+    // Adoção registrada fora do sistema: os pedidos que estavam esperando são recusados.
+    if (status === 'adotado') await adocaoRepository.recusarPendentesDoPet(pet.id, null, client);
+  });
   return buscarPetPorId(pet.id);
 }
 

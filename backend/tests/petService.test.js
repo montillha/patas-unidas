@@ -12,6 +12,7 @@ require.cache[dbPath] = {
 
 const petRepository = require('../src/repositories/petRepository');
 const petFotoRepository = require('../src/repositories/petFotoRepository');
+const adocaoRepository = require('../src/repositories/adocaoRepository');
 const petService = require('../src/services/petService');
 const { detectarMime } = require('../src/utils/imagem');
 
@@ -47,7 +48,19 @@ function petDoBanco(sobrescrever = {}) {
 let chamadas;
 
 beforeEach(() => {
-  chamadas = { criar: 0, atualizar: 0, excluir: 0, status: 0, fotosInseridas: [], fotosRemovidas: [] };
+  chamadas = {
+    criar: 0,
+    atualizar: 0,
+    excluir: 0,
+    status: 0,
+    fotosInseridas: [],
+    fotosRemovidas: [],
+    pedidosRecusados: [],
+  };
+  adocaoRepository.existeAprovada = async () => false;
+  adocaoRepository.recusarPendentesDoPet = async (petId) => {
+    chamadas.pedidosRecusados.push(petId);
+  };
   petRepository.criar = async () => {
     chamadas.criar += 1;
     return { id: 10 };
@@ -196,9 +209,22 @@ describe('atualizarPet', () => {
 });
 
 describe('alterarStatus', () => {
-  test('marca como adotado quando é o dono', async () => {
+  test('marca como adotado quando é o dono e recusa os pedidos pendentes', async () => {
     await petService.alterarStatus('10', 'adotado', 1);
     assert.equal(chamadas.status, 1);
+    assert.deepEqual(chamadas.pedidosRecusados, [10]);
+  });
+
+  test('volta para disponível se não houver adoção aprovada', async () => {
+    await petService.alterarStatus('10', 'disponivel', 1);
+    assert.equal(chamadas.status, 1);
+    assert.deepEqual(chamadas.pedidosRecusados, []);
+  });
+
+  test('não volta para disponível se a adoção foi aprovada pelo sistema', async () => {
+    adocaoRepository.existeAprovada = async () => true;
+    await assert.rejects(petService.alterarStatus('10', 'disponivel', 1), { status: 409 });
+    assert.equal(chamadas.status, 0);
   });
 
   test('rejeita status inválido', async () => {
