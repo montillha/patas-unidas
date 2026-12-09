@@ -5,6 +5,12 @@ async function listar(req, res, next) {
     const pets = await petService.listarPets({
       ongId: req.query.ong_id,
       status: req.query.status,
+      estado: req.query.estado,
+      cidade: req.query.cidade,
+      especie: req.query.especie,
+      porte: req.query.porte,
+      idadeMin: req.query.idade_min,
+      idadeMax: req.query.idade_max,
     });
     res.json(pets);
   } catch (err) {

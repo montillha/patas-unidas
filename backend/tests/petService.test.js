@@ -242,6 +242,84 @@ describe('listarPets / buscarPetPorId', () => {
   });
 });
 
+describe('normalizarFiltros (4.1)', () => {
+  test('sem filtros lista só os disponíveis', () => {
+    assert.deepEqual(petService.normalizarFiltros({}), {
+      ongId: undefined,
+      status: 'disponivel',
+      estado: undefined,
+      cidade: undefined,
+      especie: undefined,
+      porte: undefined,
+      idadeMin: undefined,
+      idadeMax: undefined,
+    });
+  });
+
+  test('status=todos desliga o filtro de status', () => {
+    assert.equal(petService.normalizarFiltros({ status: 'todos' }).status, undefined);
+    assert.equal(petService.normalizarFiltros({ status: 'adotado' }).status, 'adotado');
+  });
+
+  test('normaliza localização, características e idades', () => {
+    const filtros = petService.normalizarFiltros({
+      ongId: '3',
+      estado: ' pe ',
+      cidade: '  Recife ',
+      especie: 'gato',
+      porte: 'medio',
+      idadeMin: '0',
+      idadeMax: '5',
+    });
+    assert.deepEqual(filtros, {
+      ongId: 3,
+      status: 'disponivel',
+      estado: 'PE',
+      cidade: 'Recife',
+      especie: 'gato',
+      porte: 'medio',
+      idadeMin: 0,
+      idadeMax: 5,
+    });
+  });
+
+  test('parâmetros vazios contam como sem filtro', () => {
+    const filtros = petService.normalizarFiltros({ estado: '', cidade: ' ', especie: '', idadeMin: '' });
+    assert.equal(filtros.estado, undefined);
+    assert.equal(filtros.cidade, undefined);
+    assert.equal(filtros.especie, undefined);
+    assert.equal(filtros.idadeMin, undefined);
+  });
+
+  const invalidos = [
+    ['estado com 3 letras', { estado: 'PER' }],
+    ['espécie desconhecida', { especie: 'coelho' }],
+    ['porte desconhecido', { porte: 'gigante' }],
+    ['idade negativa', { idadeMin: '-1' }],
+    ['idade não inteira', { idadeMax: '2.5' }],
+    ['idade acima do limite', { idadeMax: '41' }],
+    ['mínima maior que máxima', { idadeMin: '6', idadeMax: '5' }],
+    ['status desconhecido', { status: 'sumido' }],
+  ];
+  for (const [descricao, filtros] of invalidos) {
+    test(`rejeita ${descricao}`, () => {
+      assert.throws(() => petService.normalizarFiltros(filtros), { name: 'ErroDeValidacao' });
+    });
+  }
+
+  test('listarPets repassa os filtros normalizados ao repository', async () => {
+    let recebido;
+    petRepository.listar = async (filtros) => {
+      recebido = filtros;
+      return [];
+    };
+    await petService.listarPets({ especie: 'cachorro', estado: 'sp' });
+    assert.equal(recebido.especie, 'cachorro');
+    assert.equal(recebido.estado, 'SP');
+    assert.equal(recebido.status, 'disponivel');
+  });
+});
+
 describe('detectarMime', () => {
   test('reconhece jpeg, png e rejeita o resto', () => {
     assert.equal(detectarMime(JPEG), 'image/jpeg');
