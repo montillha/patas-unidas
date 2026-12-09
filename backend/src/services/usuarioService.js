@@ -1,4 +1,5 @@
 const usuarioRepository = require('../repositories/usuarioRepository');
+const contaRepository = require('../repositories/contaRepository');
 const { withTransaction } = require('../config/database');
 const { ESPECIES, PORTES } = require('../models/Pet');
 const { validarEmail, validarSenha } = require('../utils/validadores');
@@ -124,4 +125,13 @@ async function atualizarUsuario(id, dados = {}, usuarioId) {
   return buscarUsuarioPorId(usuario.id);
 }
 
-module.exports = { validarCampos, buscarUsuarioPorId, atualizarUsuario };
+// Exclui a conta do tutor e, em cascata, preferências, favoritos e pedidos de adoção dele.
+async function excluirUsuario(id, usuarioId) {
+  const usuario = await buscarUsuarioPorId(id);
+  if (!usuarioId || usuario.id !== Number(usuarioId)) {
+    throw new ErroDeAutorizacao('Você não tem permissão para excluir este perfil.');
+  }
+  await contaRepository.excluir(usuario.conta_id);
+}
+
+module.exports = { validarCampos, buscarUsuarioPorId, atualizarUsuario, excluirUsuario };

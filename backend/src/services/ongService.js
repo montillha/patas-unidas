@@ -1,4 +1,5 @@
 const ongRepository = require('../repositories/ongRepository');
+const contaRepository = require('../repositories/contaRepository');
 const requisitoService = require('./requisitoService');
 const { validarEmail, validarSenha } = require('../utils/validadores');
 const { ErroDeValidacao, ErroDeAutorizacao, ErroNaoEncontrado } = require('../utils/errors');
@@ -58,4 +59,13 @@ async function atualizarOng(id, dados = {}, ongId) {
   return buscarOngPorId(ong.id);
 }
 
-module.exports = { validarCamposObrigatorios, listarOngs, buscarOngPorId, atualizarOng };
+// Exclui a conta da ONG e, em cascata, os pets dela com fotos, favoritos e pedidos de adoção.
+async function excluirOng(id, ongId) {
+  const ong = await buscarOngPorId(id);
+  if (!ongId || ong.id !== Number(ongId)) {
+    throw new ErroDeAutorizacao('Você não tem permissão para excluir esta ONG.');
+  }
+  await contaRepository.excluir(ong.conta_id);
+}
+
+module.exports = { validarCamposObrigatorios, listarOngs, buscarOngPorId, atualizarOng, excluirOng };

@@ -14,5 +14,6 @@ router.post('/me/favoritos/:petId', ...somenteTutor, favoritoController.adiciona
 router.delete('/me/favoritos/:petId', ...somenteTutor, favoritoController.remover);
 
 router.put('/:id', ...somenteTutor, usuarioController.atualizar);
+router.delete('/:id', ...somenteTutor, usuarioController.excluir);
 
 module.exports = router;

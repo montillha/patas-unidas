@@ -1,6 +1,7 @@
 const authService = require('../services/authService');
 const usuarioService = require('../services/usuarioService');
 const matchService = require('../services/matchService');
+const { limparCookieDeSessao } = require('../utils/sessao');
 
 async function criar(req, res, next) {
   try {
@@ -32,4 +33,14 @@ async function sugestoes(req, res, next) {
   }
 }
 
-module.exports = { criar, atualizar, sugestoes };
+async function excluir(req, res, next) {
+  try {
+    await usuarioService.excluirUsuario(req.params.id, req.conta.perfilId);
+    limparCookieDeSessao(res);
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { criar, atualizar, sugestoes, excluir };

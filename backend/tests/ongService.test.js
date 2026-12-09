@@ -97,3 +97,28 @@ describe('ongService.atualizarOng', () => {
     assert.equal(atualizado, null);
   });
 });
+
+describe('ongService.excluirOng', () => {
+  const contaRepository = require('../src/repositories/contaRepository');
+  let contasExcluidas;
+
+  beforeEach(() => {
+    contasExcluidas = [];
+    ongRepository.buscarPorId = async (id) => (id === 7 ? { ...ongExistente, conta_id: 70 } : undefined);
+    contaRepository.excluir = async (id) => contasExcluidas.push(id);
+  });
+
+  test('exclui a conta da própria ONG (o resto sai em cascata no banco)', async () => {
+    await ongService.excluirOng('7', 7);
+    assert.deepEqual(contasExcluidas, [70]);
+  });
+
+  test('recusa excluir outra ONG', async () => {
+    await assert.rejects(ongService.excluirOng('7', 8), { status: 403 });
+    assert.deepEqual(contasExcluidas, []);
+  });
+
+  test('404 para ONG inexistente', async () => {
+    await assert.rejects(ongService.excluirOng('99', 99), { status: 404 });
+  });
+});
