@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../../components/common/Icon';
 import { Loader } from '../../components/common/Loader';
 import { Button } from '../../components/common/Button';
+import { BotaoFavorito } from '../../components/pets/BotaoFavorito';
 import { useAuth } from '../../hooks/useAuth';
 import { petService } from '../../services/petService';
 import { formatarIdade, rotuloEspecie, rotuloPorte } from '../../utils/petLabels';
@@ -108,7 +109,10 @@ export default function DetalhesPet() {
           </div>
 
           <div className="detalhes-pet__info">
-            <h1 className="detalhes-pet__nome">{pet.nome}</h1>
+            <div className="detalhes-pet__titulo">
+              <h1 className="detalhes-pet__nome">{pet.nome}</h1>
+              <BotaoFavorito pet={pet} tamanho="grande" onErro={setErroAcao} />
+            </div>
             <p className="detalhes-pet__resumo">
               {rotuloEspecie(pet.especie)} · {formatarIdade(pet.idade_anos)} · {rotuloPorte(pet.porte)}
               {pet.raca ? ` · ${pet.raca}` : ''}
