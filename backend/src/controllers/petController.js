@@ -1,4 +1,5 @@
 const petService = require('../services/petService');
+const requisitoService = require('../services/requisitoService');
 
 async function listar(req, res, next) {
   try {
@@ -77,4 +78,15 @@ async function foto(req, res, next) {
   }
 }
 
-module.exports = { listar, buscarPorId, criar, atualizar, alterarStatus, excluir, foto };
+// Requisitos da ONG do pet (5.2). Para tutor logado vêm avaliados contra o perfil dele.
+async function requisitos(req, res, next) {
+  try {
+    const usuarioId = req.conta?.tipo === 'usuario' ? req.conta.perfilId : undefined;
+    const { pet, ...resultado } = await requisitoService.verificarParaPet(req.params.id, usuarioId);
+    res.json(resultado);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { requisitos, listar, buscarPorId, criar, atualizar, alterarStatus, excluir, foto };

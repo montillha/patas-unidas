@@ -1,4 +1,5 @@
 const ongRepository = require('../repositories/ongRepository');
+const requisitoService = require('./requisitoService');
 const { validarEmail, validarSenha } = require('../utils/validadores');
 const { ErroDeValidacao, ErroDeAutorizacao, ErroNaoEncontrado } = require('../utils/errors');
 
@@ -28,10 +29,11 @@ async function listarOngs() {
   return ongRepository.listar();
 }
 
+// `requisitos` (5.2) vem pronto para exibição, para o front não repetir a regra.
 async function buscarOngPorId(id) {
   const ong = await ongRepository.buscarPorId(validarId(id));
   if (!ong) throw new ErroNaoEncontrado('ONG não encontrada.');
-  return ong;
+  return { ...ong, requisitos: requisitoService.listarRequisitos(ong) };
 }
 
 // E-mail e senha pertencem à conta e não mudam por aqui.
@@ -42,6 +44,7 @@ async function atualizarOng(id, dados = {}, ongId) {
   }
 
   validarCamposDoPerfil(dados);
+  const requisitos = requisitoService.normalizarRequisitos(dados, ong);
   await ongRepository.atualizar(ong.id, {
     nome: dados.nome.trim(),
     telefone: typeof dados.telefone === 'string' ? dados.telefone.trim() || null : null,
@@ -49,6 +52,7 @@ async function atualizarOng(id, dados = {}, ongId) {
     cidade: dados.cidade.trim(),
     estado: dados.estado.trim().toUpperCase(),
     descricao: typeof dados.descricao === 'string' ? dados.descricao.trim() || null : null,
+    ...requisitos,
   });
 
   return buscarOngPorId(ong.id);
