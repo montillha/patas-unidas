@@ -13,8 +13,10 @@ function montarFormData(dados, { novas = [], remover = [] } = {}) {
 }
 
 export const petService = {
-  listar: ({ ongId, status } = {}) =>
-    api.get('/pets', { params: { ong_id: ongId, status } }).then((r) => r.data),
+  // `filtros` usa os nomes da query string (estado, cidade, especie, porte, idade_min, idade_max).
+  // Sem `status`, o backend devolve só os disponíveis; `status: 'todos'` traz também os adotados.
+  listar: ({ ongId, status, ...filtros } = {}) =>
+    api.get('/pets', { params: { ong_id: ongId, status, ...filtros } }).then((r) => r.data),
 
   buscarPorId: (id) => api.get(`/pets/${id}`).then((r) => r.data),
 

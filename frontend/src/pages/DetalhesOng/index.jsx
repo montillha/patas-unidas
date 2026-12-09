@@ -23,7 +23,7 @@ export default function DetalhesOng() {
     setCarregandoPets(true);
     setErroPets(false);
     petService
-      .listar({ ongId: id })
+      .listar({ ongId: id, status: 'todos' })
       .then(setPets)
       .catch(() => setErroPets(true))
       .finally(() => setCarregandoPets(false));
