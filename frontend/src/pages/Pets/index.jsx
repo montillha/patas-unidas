@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '../../components/common/Button';
 import { Loader } from '../../components/common/Loader';
 import { PetGrade } from '../../components/pets/PetGrade';
+import { CombinaComVoce } from '../../components/pets/CombinaComVoce';
 import { useAuth } from '../../hooks/useAuth';
 import { petService } from '../../services/petService';
 import { localizacaoService } from '../../services/localizacaoService';
@@ -75,6 +76,8 @@ export default function Pets() {
           </Link>
         )}
       </div>
+
+      {conta?.tipo === 'usuario' && <CombinaComVoce />}
 
       <form className="pets__filtros" onSubmit={(e) => e.preventDefault()} noValidate>
         <select className="pets__filtro" aria-label="Estado" {...register('estado')}>

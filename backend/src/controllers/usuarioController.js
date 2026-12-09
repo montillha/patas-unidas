@@ -1,5 +1,6 @@
 const authService = require('../services/authService');
 const usuarioService = require('../services/usuarioService');
+const matchService = require('../services/matchService');
 
 async function criar(req, res, next) {
   try {
@@ -23,4 +24,12 @@ async function atualizar(req, res, next) {
   }
 }
 
-module.exports = { criar, atualizar };
+async function sugestoes(req, res, next) {
+  try {
+    res.json(await matchService.sugerirPets(req.conta.perfilId));
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { criar, atualizar, sugestoes };

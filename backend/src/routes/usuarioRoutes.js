@@ -8,6 +8,7 @@ const somenteTutor = [autenticar, autorizarTipo('usuario')];
 router.post('/', usuarioController.criar);
 
 // Rotas de "me" antes de "/:id" para não serem capturadas como id.
+router.get('/me/sugestoes', ...somenteTutor, usuarioController.sugestoes);
 router.get('/me/favoritos', ...somenteTutor, favoritoController.listar);
 router.post('/me/favoritos/:petId', ...somenteTutor, favoritoController.adicionar);
 router.delete('/me/favoritos/:petId', ...somenteTutor, favoritoController.remover);
