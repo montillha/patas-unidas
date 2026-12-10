@@ -41,12 +41,17 @@ Oferecer uma plataforma onde ONGs possam cadastrar seus animais disponíveis par
 ### Fora do escopo
 App nativo, certificado/documento de adoção e processo formal de adoção, integrações externas e gestão interna das ONGs. O sistema registra o pedido e a decisão da ONG, mas não gera documento.
 
+### 📘 Treinamento
+O [guia de uso](docs/guia-de-uso.md) explica o sistema para tutores e ONGs e traz um roteiro de validação dos critérios de aceitação.
+
 ## 🧱 Stack
 
 - **Frontend:** React 18 + Vite, react-router-dom, axios, Zod + react-hook-form, vitest.
 - **Backend:** Node.js + Express, `pg` (PostgreSQL 16), JWT em cookie httpOnly, bcrypt, multer.
 - **Banco:** migrations SQL em `backend/src/db/migrations/` (001 a 009), aplicadas automaticamente ao subir o container.
 - **Deploy:** uma imagem Docker (build do React servido pelo Express) + Postgres via `docker compose`.
+
+> O plano do projeto previa JavaScript + Local Storage. A implementação continua em JavaScript, mas guarda os dados em PostgreSQL: assim ONGs e tutores em máquinas diferentes veem os mesmos pets e pedidos, o que o Local Storage (restrito a um navegador) não permite.
 
 ## ▶️ Como rodar
 
