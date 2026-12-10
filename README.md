@@ -51,8 +51,6 @@ O [guia de uso](docs/guia-de-uso.md) explica o sistema para tutores e ONGs e tra
 - **Banco:** migrations SQL em `backend/src/db/migrations/` (001 a 009), aplicadas automaticamente ao subir o container.
 - **Deploy:** uma imagem Docker (build do React servido pelo Express) + Postgres via `docker compose`.
 
-> O plano do projeto previa JavaScript + Local Storage. A implementação continua em JavaScript, mas guarda os dados em PostgreSQL: assim ONGs e tutores em máquinas diferentes veem os mesmos pets e pedidos, o que o Local Storage (restrito a um navegador) não permite.
-
 ## ▶️ Como rodar
 
 ```bash
