@@ -44,8 +44,41 @@ describe('ongService.atualizarOng', () => {
         cidade: 'Olinda',
         estado: 'PE',
         descricao: null,
+        aceita_apartamento: true,
+        exige_quintal: false,
+        aceita_outros_animais: true,
+        exige_renda_suficiente: false,
+        horas_minimas_em_casa: null,
       },
     });
+  });
+
+  test('salva os requisitos da ONG (5.2)', async () => {
+    await ongService.atualizarOng(
+      '7',
+      { ...dadosValidos, aceita_apartamento: false, exige_quintal: true, horas_minimas_em_casa: '6' },
+      7
+    );
+    assert.equal(atualizado.campos.aceita_apartamento, false);
+    assert.equal(atualizado.campos.exige_quintal, true);
+    assert.equal(atualizado.campos.horas_minimas_em_casa, 6);
+  });
+
+  test('rejeita requisitos inválidos', async () => {
+    await assert.rejects(ongService.atualizarOng('7', { ...dadosValidos, exige_quintal: 'sim' }, 7), {
+      status: 400,
+    });
+    await assert.rejects(
+      ongService.atualizarOng('7', { ...dadosValidos, horas_minimas_em_casa: 25 }, 7),
+      { status: 400 }
+    );
+    assert.equal(atualizado, null);
+  });
+
+  test('buscarOngPorId devolve a lista de requisitos para exibição', async () => {
+    ongRepository.buscarPorId = async () => ({ ...ongExistente, exige_renda_suficiente: true });
+    const ong = await ongService.buscarOngPorId('7');
+    assert.deepEqual(ong.requisitos, [{ chave: 'renda', descricao: 'Tem renda para manter o animal' }]);
   });
 
   test('recusa quando a ONG logada não é a dona', async () => {
@@ -62,5 +95,30 @@ describe('ongService.atualizarOng', () => {
     await assert.rejects(ongService.atualizarOng('7', { ...dadosValidos, nome: 'ab' }, 7), { status: 400 });
     await assert.rejects(ongService.atualizarOng('7', { ...dadosValidos, estado: 'PER' }, 7), { status: 400 });
     assert.equal(atualizado, null);
+  });
+});
+
+describe('ongService.excluirOng', () => {
+  const contaRepository = require('../src/repositories/contaRepository');
+  let contasExcluidas;
+
+  beforeEach(() => {
+    contasExcluidas = [];
+    ongRepository.buscarPorId = async (id) => (id === 7 ? { ...ongExistente, conta_id: 70 } : undefined);
+    contaRepository.excluir = async (id) => contasExcluidas.push(id);
+  });
+
+  test('exclui a conta da própria ONG (o resto sai em cascata no banco)', async () => {
+    await ongService.excluirOng('7', 7);
+    assert.deepEqual(contasExcluidas, [70]);
+  });
+
+  test('recusa excluir outra ONG', async () => {
+    await assert.rejects(ongService.excluirOng('7', 8), { status: 403 });
+    assert.deepEqual(contasExcluidas, []);
+  });
+
+  test('404 para ONG inexistente', async () => {
+    await assert.rejects(ongService.excluirOng('99', 99), { status: 404 });
   });
 });

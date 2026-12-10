@@ -1,15 +1,5 @@
 const authService = require('../services/authService');
-
-const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-
-function opcoesCookie() {
-  return {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: COOKIE_MAX_AGE_MS,
-  };
-}
+const { opcoesCookie, limparCookieDeSessao } = require('../utils/sessao');
 
 async function login(req, res, next) {
   try {
@@ -23,7 +13,7 @@ async function login(req, res, next) {
 }
 
 function logout(req, res) {
-  res.clearCookie('token', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
+  limparCookieDeSessao(res);
   res.status(204).end();
 }
 

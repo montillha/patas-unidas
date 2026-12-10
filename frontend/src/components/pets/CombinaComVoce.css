@@ -1,0 +1,42 @@
+.combina {
+  margin-bottom: 32px;
+  padding: 24px;
+  background-color: var(--color-accent-bg);
+  border-radius: var(--radius-lg);
+}
+
+.combina__titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+  color: var(--color-primary-dark);
+}
+
+.combina__titulo svg {
+  color: var(--color-primary);
+}
+
+.combina__vazio,
+.combina__dica {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.combina__dica {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  color: var(--color-primary);
+}
+
+.combina__dica span {
+  color: var(--color-text-muted);
+}
+
+.combina a {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-heading);
+}

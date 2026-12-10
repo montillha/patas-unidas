@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { PerfilTutorForm } from '../../components/usuarios/PerfilTutorForm';
 import { Icon } from '../../components/common/Icon';
 import { Loader } from '../../components/common/Loader';
+import { ExcluirConta } from '../../components/common/ExcluirConta';
 import { useAuth } from '../../hooks/useAuth';
 import { usuarioService } from '../../services/usuarioService';
 import '../CadastroUsuario/CadastroUsuario.css';
@@ -48,13 +49,19 @@ export default function MeuPerfil() {
         {erro && <p className="cadastro-usuario__mensagem cadastro-usuario__mensagem--erro">{erro}</p>}
 
         {perfil ? (
-          <PerfilTutorForm
-            perfil={perfil}
-            onSubmit={handleSubmit}
-            onErro={setErro}
-            onCancelar={voltar}
-            carregando={salvando}
-          />
+          <>
+            <PerfilTutorForm
+              perfil={perfil}
+              onSubmit={handleSubmit}
+              onErro={setErro}
+              onCancelar={voltar}
+              carregando={salvando}
+            />
+            <ExcluirConta
+              excluir={() => usuarioService.excluir(perfil.id)}
+              consequencias="Seu perfil, suas preferências, seus favoritos e seus pedidos de adoção serão apagados."
+            />
+          </>
         ) : (
           <Loader texto="Carregando perfil..." />
         )}

@@ -1,9 +1,15 @@
 const { withTransaction } = require('../config/database');
 const petRepository = require('../repositories/petRepository');
 const petFotoRepository = require('../repositories/petFotoRepository');
+const adocaoRepository = require('../repositories/adocaoRepository');
 const { ESPECIES, PORTES, STATUS, MAX_FOTOS } = require('../models/Pet');
 const { detectarMime } = require('../utils/imagem');
-const { ErroDeValidacao, ErroDeAutorizacao, ErroNaoEncontrado } = require('../utils/errors');
+const {
+  ErroDeValidacao,
+  ErroDeAutorizacao,
+  ErroDeConflito,
+  ErroNaoEncontrado,
+} = require('../utils/errors');
 
 const POSICOES_FOTO = [0, 1];
 const NOME_MIN = 2;
@@ -115,17 +121,63 @@ function garantirDono(pet, ongId) {
   }
 }
 
-async function listarPets({ ongId, status } = {}) {
-  if (ongId !== undefined && !/^\d+$/.test(String(ongId))) {
+const STATUS_TODOS = 'todos';
+
+// Query string vazia (`?cidade=`) conta como "sem filtro".
+function filtroInformado(valor) {
+  return valor !== undefined && valor !== null && String(valor).trim() !== '';
+}
+
+function idadeDoFiltro(valor, campo) {
+  if (!filtroInformado(valor)) return undefined;
+  if (!/^\d+$/.test(String(valor).trim()) || Number(valor) > IDADE_MAX) {
+    throw new ErroDeValidacao(`${campo} deve ser um número inteiro de 0 a ${IDADE_MAX}.`);
+  }
+  return Number(valor);
+}
+
+// Pacote 4.1: valida e normaliza os filtros da listagem. Sem `status`, lista só os disponíveis;
+// `status=todos` desliga o filtro de status (usado pela ONG para ver também os adotados).
+function normalizarFiltros(filtros = {}) {
+  const { ongId, status, estado, cidade, especie, porte } = filtros;
+
+  if (filtroInformado(ongId) && !/^\d+$/.test(String(ongId))) {
     throw new ErroDeValidacao('ong_id inválido.');
   }
-  if (status !== undefined && !STATUS.includes(status)) {
-    throw new ErroDeValidacao('Status deve ser disponivel ou adotado.');
+  const statusFinal = filtroInformado(status) ? status : 'disponivel';
+  if (statusFinal !== STATUS_TODOS && !STATUS.includes(statusFinal)) {
+    throw new ErroDeValidacao('Status deve ser disponivel, adotado ou todos.');
   }
-  const pets = await petRepository.listar({
-    ongId: ongId !== undefined ? Number(ongId) : undefined,
-    status,
-  });
+  if (filtroInformado(estado) && !/^[A-Za-z]{2}$/.test(String(estado).trim())) {
+    throw new ErroDeValidacao('Estado deve ser a sigla com 2 letras.');
+  }
+  if (filtroInformado(especie) && !ESPECIES.includes(especie)) {
+    throw new ErroDeValidacao('Espécie deve ser gato ou cachorro.');
+  }
+  if (filtroInformado(porte) && !PORTES.includes(porte)) {
+    throw new ErroDeValidacao('Porte deve ser pequeno, médio ou grande.');
+  }
+
+  const idadeMin = idadeDoFiltro(filtros.idadeMin, 'Idade mínima');
+  const idadeMax = idadeDoFiltro(filtros.idadeMax, 'Idade máxima');
+  if (idadeMin !== undefined && idadeMax !== undefined && idadeMin > idadeMax) {
+    throw new ErroDeValidacao('Idade mínima não pode ser maior que a máxima.');
+  }
+
+  return {
+    ongId: filtroInformado(ongId) ? Number(ongId) : undefined,
+    status: statusFinal === STATUS_TODOS ? undefined : statusFinal,
+    estado: filtroInformado(estado) ? String(estado).trim().toUpperCase() : undefined,
+    cidade: filtroInformado(cidade) ? String(cidade).trim() : undefined,
+    especie: filtroInformado(especie) ? especie : undefined,
+    porte: filtroInformado(porte) ? porte : undefined,
+    idadeMin,
+    idadeMax,
+  };
+}
+
+async function listarPets(filtros = {}) {
+  const pets = await petRepository.listar(normalizarFiltros(filtros));
   return pets.map(montarPet);
 }
 
@@ -192,7 +244,16 @@ async function alterarStatus(id, status, ongId) {
     throw new ErroDeValidacao('Status deve ser disponivel ou adotado.');
   }
 
-  await petRepository.atualizarStatus(pet.id, status);
+  await withTransaction(async (client) => {
+    // Pet adotado pelo fluxo de adoção (5.3) não volta a ficar disponível por aqui: o registro da
+    // adoção aprovada continuaria valendo e bloquearia uma nova aprovação.
+    if (status === 'disponivel' && (await adocaoRepository.existeAprovada(pet.id, client))) {
+      throw new ErroDeConflito('Este pet tem uma adoção aprovada e não pode voltar a ficar disponível.');
+    }
+    await petRepository.atualizarStatus(pet.id, status, client);
+    // Adoção registrada fora do sistema: os pedidos que estavam esperando são recusados.
+    if (status === 'adotado') await adocaoRepository.recusarPendentesDoPet(pet.id, null, client);
+  });
   return buscarPetPorId(pet.id);
 }
 
@@ -213,6 +274,8 @@ async function buscarFoto(petId, fotoId) {
 
 module.exports = {
   validarCampos,
+  normalizarFiltros,
+  montarPet,
   listarPets,
   buscarPetPorId,
   criarPet,

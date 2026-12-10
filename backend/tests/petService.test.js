@@ -12,6 +12,7 @@ require.cache[dbPath] = {
 
 const petRepository = require('../src/repositories/petRepository');
 const petFotoRepository = require('../src/repositories/petFotoRepository');
+const adocaoRepository = require('../src/repositories/adocaoRepository');
 const petService = require('../src/services/petService');
 const { detectarMime } = require('../src/utils/imagem');
 
@@ -47,7 +48,19 @@ function petDoBanco(sobrescrever = {}) {
 let chamadas;
 
 beforeEach(() => {
-  chamadas = { criar: 0, atualizar: 0, excluir: 0, status: 0, fotosInseridas: [], fotosRemovidas: [] };
+  chamadas = {
+    criar: 0,
+    atualizar: 0,
+    excluir: 0,
+    status: 0,
+    fotosInseridas: [],
+    fotosRemovidas: [],
+    pedidosRecusados: [],
+  };
+  adocaoRepository.existeAprovada = async () => false;
+  adocaoRepository.recusarPendentesDoPet = async (petId) => {
+    chamadas.pedidosRecusados.push(petId);
+  };
   petRepository.criar = async () => {
     chamadas.criar += 1;
     return { id: 10 };
@@ -196,9 +209,22 @@ describe('atualizarPet', () => {
 });
 
 describe('alterarStatus', () => {
-  test('marca como adotado quando é o dono', async () => {
+  test('marca como adotado quando é o dono e recusa os pedidos pendentes', async () => {
     await petService.alterarStatus('10', 'adotado', 1);
     assert.equal(chamadas.status, 1);
+    assert.deepEqual(chamadas.pedidosRecusados, [10]);
+  });
+
+  test('volta para disponível se não houver adoção aprovada', async () => {
+    await petService.alterarStatus('10', 'disponivel', 1);
+    assert.equal(chamadas.status, 1);
+    assert.deepEqual(chamadas.pedidosRecusados, []);
+  });
+
+  test('não volta para disponível se a adoção foi aprovada pelo sistema', async () => {
+    adocaoRepository.existeAprovada = async () => true;
+    await assert.rejects(petService.alterarStatus('10', 'disponivel', 1), { status: 409 });
+    assert.equal(chamadas.status, 0);
   });
 
   test('rejeita status inválido', async () => {
@@ -239,6 +265,84 @@ describe('listarPets / buscarPetPorId', () => {
 
   test('404 para pet inexistente', async () => {
     await assert.rejects(petService.buscarPetPorId('999'), { name: 'ErroNaoEncontrado' });
+  });
+});
+
+describe('normalizarFiltros (4.1)', () => {
+  test('sem filtros lista só os disponíveis', () => {
+    assert.deepEqual(petService.normalizarFiltros({}), {
+      ongId: undefined,
+      status: 'disponivel',
+      estado: undefined,
+      cidade: undefined,
+      especie: undefined,
+      porte: undefined,
+      idadeMin: undefined,
+      idadeMax: undefined,
+    });
+  });
+
+  test('status=todos desliga o filtro de status', () => {
+    assert.equal(petService.normalizarFiltros({ status: 'todos' }).status, undefined);
+    assert.equal(petService.normalizarFiltros({ status: 'adotado' }).status, 'adotado');
+  });
+
+  test('normaliza localização, características e idades', () => {
+    const filtros = petService.normalizarFiltros({
+      ongId: '3',
+      estado: ' pe ',
+      cidade: '  Recife ',
+      especie: 'gato',
+      porte: 'medio',
+      idadeMin: '0',
+      idadeMax: '5',
+    });
+    assert.deepEqual(filtros, {
+      ongId: 3,
+      status: 'disponivel',
+      estado: 'PE',
+      cidade: 'Recife',
+      especie: 'gato',
+      porte: 'medio',
+      idadeMin: 0,
+      idadeMax: 5,
+    });
+  });
+
+  test('parâmetros vazios contam como sem filtro', () => {
+    const filtros = petService.normalizarFiltros({ estado: '', cidade: ' ', especie: '', idadeMin: '' });
+    assert.equal(filtros.estado, undefined);
+    assert.equal(filtros.cidade, undefined);
+    assert.equal(filtros.especie, undefined);
+    assert.equal(filtros.idadeMin, undefined);
+  });
+
+  const invalidos = [
+    ['estado com 3 letras', { estado: 'PER' }],
+    ['espécie desconhecida', { especie: 'coelho' }],
+    ['porte desconhecido', { porte: 'gigante' }],
+    ['idade negativa', { idadeMin: '-1' }],
+    ['idade não inteira', { idadeMax: '2.5' }],
+    ['idade acima do limite', { idadeMax: '41' }],
+    ['mínima maior que máxima', { idadeMin: '6', idadeMax: '5' }],
+    ['status desconhecido', { status: 'sumido' }],
+  ];
+  for (const [descricao, filtros] of invalidos) {
+    test(`rejeita ${descricao}`, () => {
+      assert.throws(() => petService.normalizarFiltros(filtros), { name: 'ErroDeValidacao' });
+    });
+  }
+
+  test('listarPets repassa os filtros normalizados ao repository', async () => {
+    let recebido;
+    petRepository.listar = async (filtros) => {
+      recebido = filtros;
+      return [];
+    };
+    await petService.listarPets({ especie: 'cachorro', estado: 'sp' });
+    assert.equal(recebido.especie, 'cachorro');
+    assert.equal(recebido.estado, 'SP');
+    assert.equal(recebido.status, 'disponivel');
   });
 });
 

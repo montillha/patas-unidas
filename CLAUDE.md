@@ -7,7 +7,7 @@ projeto, a arquitetura e as convenções que devem ser seguidas em qualquer alte
 
 Sistema de adoção de animais que conecta **ONGs** e **tutores**. ONGs cadastram animais
 disponíveis; tutores se cadastram, definem preferências, favoritam pets (match), passam por
-verificação de requisitos e concluem a documentação oficial de adoção.
+verificação de requisitos e pedem a adoção, que a ONG aprova ou recusa (certificado e processo formal de adoção estão fora do escopo).
 
 - **Gerente do projeto:** Ingrid Ferreira
 - **Patrocinador:** Pet Feliz Ltda
@@ -84,7 +84,7 @@ react-hook-form em `.claude/skills/identidade-visual/SKILL.md`.
 | Pets | cadastro e descrição de cada pet |
 | Usuários/tutores | cadastro, preferências (filtros) e descrição para avaliação |
 | Localização | filtros por cidade/estado |
-| Adoção | favoritar (match), verificação de requisitos, documentação oficial |
+| Adoção | favoritar (match), verificação de requisitos, pedido de adoção (sem documento) |
 
 ## Convenções gerais
 

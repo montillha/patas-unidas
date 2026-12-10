@@ -12,6 +12,20 @@ function autenticar(req, res, next) {
   }
 }
 
+// Para rotas públicas que mostram algo a mais quando há login (ex.: requisitos avaliados para o
+// tutor). Token ausente ou inválido segue como anônimo, sem erro.
+function autenticarOpcional(req, res, next) {
+  const token = req.cookies?.token;
+  if (token) {
+    try {
+      req.conta = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (err) {
+      req.conta = undefined;
+    }
+  }
+  next();
+}
+
 function autorizarTipo(...tipos) {
   return (req, res, next) => {
     if (!tipos.includes(req.conta?.tipo)) {
@@ -21,4 +35,4 @@ function autorizarTipo(...tipos) {
   };
 }
 
-module.exports = { autenticar, autorizarTipo };
+module.exports = { autenticar, autenticarOpcional, autorizarTipo };

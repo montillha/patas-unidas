@@ -40,8 +40,14 @@ async function atualizar(
   );
 }
 
-async function atualizarStatus(id, status) {
-  await pool.query('UPDATE pets SET status = $2, updated_at = NOW() WHERE id = $1', [id, status]);
+async function atualizarStatus(id, status, client = pool) {
+  await client.query('UPDATE pets SET status = $2, updated_at = NOW() WHERE id = $1', [id, status]);
+}
+
+// Trava o pet até o fim da transação: impede aprovar duas adoções do mesmo pet em paralelo.
+async function travarParaAtualizar(id, client) {
+  const { rows } = await client.query('SELECT id, ong_id, status FROM pets WHERE id = $1 FOR UPDATE', [id]);
+  return rows[0];
 }
 
 async function excluir(id) {
@@ -53,22 +59,32 @@ async function buscarPorId(id) {
   return rows[0];
 }
 
-async function listar({ ongId, status } = {}) {
+// Escapa os curingas do LIKE para a busca por cidade ser literal.
+function escaparLike(texto) {
+  return texto.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+// Filtros já validados e normalizados pelo service; undefined = sem filtro naquele campo.
+async function listar({ ongId, status, estado, cidade, especie, porte, idadeMin, idadeMax } = {}) {
   const condicoes = [];
   const valores = [];
+  const adicionar = (sql, valor) => {
+    valores.push(valor);
+    condicoes.push(sql.replace('?', `$${valores.length}`));
+  };
 
-  if (ongId) {
-    valores.push(ongId);
-    condicoes.push(`p.ong_id = $${valores.length}`);
-  }
-  if (status) {
-    valores.push(status);
-    condicoes.push(`p.status = $${valores.length}`);
-  }
+  if (ongId !== undefined) adicionar('p.ong_id = ?', ongId);
+  if (status !== undefined) adicionar('p.status = ?', status);
+  if (estado !== undefined) adicionar('o.estado = ?', estado);
+  if (cidade !== undefined) adicionar('o.cidade ILIKE ?', `%${escaparLike(cidade)}%`);
+  if (especie !== undefined) adicionar('p.especie = ?', especie);
+  if (porte !== undefined) adicionar('p.porte = ?', porte);
+  if (idadeMin !== undefined) adicionar('p.idade_anos >= ?', idadeMin);
+  if (idadeMax !== undefined) adicionar('p.idade_anos <= ?', idadeMax);
 
   const where = condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '';
   const { rows } = await pool.query(`${SELECT_PET} ${where} ORDER BY p.created_at DESC, p.id DESC`, valores);
   return rows;
 }
 
-module.exports = { criar, atualizar, atualizarStatus, excluir, buscarPorId, listar };
+module.exports = { SELECT_PET, criar, atualizar, atualizarStatus, travarParaAtualizar, excluir, buscarPorId, listar };

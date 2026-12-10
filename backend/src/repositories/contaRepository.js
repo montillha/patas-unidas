@@ -23,4 +23,9 @@ async function buscarPorId(id) {
   return rows[0];
 }
 
-module.exports = { criar, buscarPorEmail, buscarPorId };
+// Apaga a conta; o perfil (ONG ou tutor) e os dados ligados a ele saem em cascata (migration 009).
+async function excluir(id) {
+  await pool.query('DELETE FROM contas WHERE id = $1', [id]);
+}
+
+module.exports = { criar, buscarPorEmail, buscarPorId, excluir };

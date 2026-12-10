@@ -1,5 +1,6 @@
 const ongService = require('../services/ongService');
 const authService = require('../services/authService');
+const { limparCookieDeSessao } = require('../utils/sessao');
 
 async function criar(req, res, next) {
   try {
@@ -37,4 +38,14 @@ async function atualizar(req, res, next) {
   }
 }
 
-module.exports = { criar, listar, buscarPorId, atualizar };
+async function excluir(req, res, next) {
+  try {
+    await ongService.excluirOng(req.params.id, req.conta.perfilId);
+    limparCookieDeSessao(res);
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { criar, listar, buscarPorId, atualizar, excluir };

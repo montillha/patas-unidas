@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HORAS_MAX } from '../utils/requisitosOng';
 
 export const ongSchema = z.object({
   nome: z.string().trim().min(3, 'Nome deve ter ao menos 3 caracteres.'),
@@ -11,5 +12,19 @@ export const ongSchema = z.object({
   descricao: z.string().optional(),
 });
 
-// Na edição, e-mail e senha pertencem à conta e não entram no formulário.
-export const ongEdicaoSchema = ongSchema.omit({ email: true, senha: true });
+// Requisitos para adoção (5.2), editados no perfil da ONG. Só formato: a regra de verdade está
+// em services/requisitoService.js no backend.
+export const requisitosOngSchema = z.object({
+  recusa_apartamento: z.boolean(),
+  exige_quintal: z.boolean(),
+  recusa_outros_animais: z.boolean(),
+  exige_renda_suficiente: z.boolean(),
+  horas_minimas_em_casa: z
+    .string()
+    .trim()
+    .regex(/^\d*$/, 'Horas mínimas deve ser um número inteiro.')
+    .refine((valor) => valor === '' || Number(valor) <= HORAS_MAX, `Horas mínimas deve ser no máximo ${HORAS_MAX}.`),
+});
+
+// Na edição, e-mail e senha pertencem à conta e não entram no formulário; os requisitos entram.
+export const ongEdicaoSchema = ongSchema.omit({ email: true, senha: true }).merge(requisitosOngSchema);

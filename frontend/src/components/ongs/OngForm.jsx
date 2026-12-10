@@ -7,6 +7,11 @@ import { Select } from '../common/Select';
 import { Button } from '../common/Button';
 import { ongSchema, ongEdicaoSchema } from '../../schemas/ongSchema';
 import { localizacaoService } from '../../services/localizacaoService';
+import {
+  RESTRICOES,
+  edicaoOngParaPayload,
+  requisitosParaFormulario,
+} from '../../utils/requisitosOng';
 import './OngForm.css';
 
 // Com `ong`, o formulário entra em modo de edição: sem e-mail/senha e com os dados preenchidos.
@@ -29,6 +34,7 @@ export function OngForm({ onSubmit, onErro, carregando, ong, cancelarPara = '/' 
           cidade: ong.cidade,
           estado: ong.estado,
           descricao: ong.descricao ?? '',
+          ...requisitosParaFormulario(ong),
         }
       : undefined,
   });
@@ -39,7 +45,7 @@ export function OngForm({ onSubmit, onErro, carregando, ong, cancelarPara = '/' 
 
   async function enviar(dados) {
     try {
-      await onSubmit(dados);
+      await onSubmit(editando ? edicaoOngParaPayload(dados) : dados);
     } catch (err) {
       const msg =
         err.response?.data?.erro || (editando ? 'Erro ao salvar ONG.' : 'Erro ao cadastrar ONG.');
@@ -83,6 +89,32 @@ export function OngForm({ onSubmit, onErro, carregando, ong, cancelarPara = '/' 
       </div>
 
       <Input label="Descrição" error={errors.descricao?.message} {...register('descricao')} />
+
+      {editando && (
+        <fieldset className="ong-form__requisitos">
+          <legend className="ong-form__requisitos-titulo">Requisitos para adoção</legend>
+          <p className="ong-form__ajuda">
+            Os tutores só conseguem pedir a adoção dos seus pets se atenderem a todos os requisitos
+            marcados. Deixe tudo desmarcado para não exigir nada.
+          </p>
+          {RESTRICOES.map((restricao) => (
+            <label key={restricao.campo} className="ong-form__checkbox">
+              <input type="checkbox" {...register(restricao.campo)} />
+              <span>{restricao.label}</span>
+            </label>
+          ))}
+          <Input
+            label="Mínimo de horas por dia que o tutor fica em casa"
+            type="number"
+            min="0"
+            max="24"
+            inputMode="numeric"
+            placeholder="Sem mínimo"
+            error={errors.horas_minimas_em_casa?.message}
+            {...register('horas_minimas_em_casa')}
+          />
+        </fieldset>
+      )}
 
       <div className="ong-form__actions">
         <Button type="submit" variant="accent" disabled={carregando}>

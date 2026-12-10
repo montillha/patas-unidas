@@ -1,0 +1,13 @@
+.adocoes__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adocoes__erro {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  color: var(--color-error);
+  background-color: var(--color-error-bg);
+  border-radius: var(--radius-md);
+}

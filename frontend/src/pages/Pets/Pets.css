@@ -53,6 +53,31 @@ select.pets__filtro {
   background-size: 14px;
 }
 
+.pets__filtro--idade {
+  width: 120px;
+}
+
+.pets__limpar {
+  padding: 8px 4px;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-heading);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.pets__limpar:hover {
+  color: var(--color-primary-hover);
+}
+
+.pets__erro-filtro {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.9rem;
+}
+
 .pets__mensagem {
   padding: 48px 0;
   text-align: center;

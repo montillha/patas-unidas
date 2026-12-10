@@ -60,17 +60,43 @@ export function MenuConta({ conta, perfil, onSair }) {
               >
                 Cadastrar pet
               </Link>
+              <Link
+                to="/adocoes"
+                className="menu-conta__item"
+                role="menuitem"
+                onClick={() => setAberto(false)}
+              >
+                Pedidos de adoção
+              </Link>
             </>
           )}
           {!ehOng && (
-            <Link
-              to="/perfil"
-              className="menu-conta__item"
-              role="menuitem"
-              onClick={() => setAberto(false)}
-            >
-              Meu perfil
-            </Link>
+            <>
+              <Link
+                to="/perfil"
+                className="menu-conta__item"
+                role="menuitem"
+                onClick={() => setAberto(false)}
+              >
+                Meu perfil
+              </Link>
+              <Link
+                to="/favoritos"
+                className="menu-conta__item"
+                role="menuitem"
+                onClick={() => setAberto(false)}
+              >
+                Meus favoritos
+              </Link>
+              <Link
+                to="/adocoes"
+                className="menu-conta__item"
+                role="menuitem"
+                onClick={() => setAberto(false)}
+              >
+                Meus pedidos de adoção
+              </Link>
+            </>
           )}
           <button
             type="button"

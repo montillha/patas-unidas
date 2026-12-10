@@ -145,3 +145,29 @@ describe('usuarioService.atualizarUsuario', () => {
     assert.equal(preferenciasSalvas, null);
   });
 });
+
+describe('usuarioService.excluirUsuario', () => {
+  const contaRepository = require('../src/repositories/contaRepository');
+  let contasExcluidas;
+
+  beforeEach(() => {
+    contasExcluidas = [];
+    usuarioRepository.buscarPorId = async (id) => (id === 3 ? { ...usuarioExistente, conta_id: 30 } : undefined);
+    contaRepository.excluir = async (id) => contasExcluidas.push(id);
+  });
+
+  test('exclui a conta do próprio tutor (o resto sai em cascata no banco)', async () => {
+    await usuarioService.excluirUsuario('3', 3);
+    assert.deepEqual(contasExcluidas, [30]);
+  });
+
+  test('recusa excluir outro tutor', async () => {
+    await assert.rejects(usuarioService.excluirUsuario('3', 4), { status: 403 });
+    assert.deepEqual(contasExcluidas, []);
+  });
+
+  test('404 para usuário inexistente ou id inválido', async () => {
+    await assert.rejects(usuarioService.excluirUsuario('99', 99), { status: 404 });
+    await assert.rejects(usuarioService.excluirUsuario('abc', 3), { status: 404 });
+  });
+});
